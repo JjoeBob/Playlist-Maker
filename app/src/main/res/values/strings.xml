@@ -38,4 +38,26 @@
     <string name="bottom_navigation_search">Поиск</string>
     <string name="bottom_navigation_library">Медиатека</string>
     <string name="bottom_navigation_settings">Настройки</string>
+    <string name="playlist_title">Новый плейлист</string>
+    <string name="playlist_name_edit">Название*</string>
+    <string name="playlist_description_edit">Описание</string>
+    <string name="playlist_create_button">Создать</string>
+    <plurals name="playlist_track_count">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <string name="exit_dialog_title">Завершить создание плейлиста?</string>
+    <string name="exit_dialog_message">Все несохраненные данные будут потеряны</string>
+    <string name="exit_dialog_positive">Завершить</string>
+    <string name="exit_dialog_neutral">Отмена</string>
+    <string name="create_playlist_toast">Плейлист %1$s создан</string>
+    <string name="bottom_sheet_add_to_playlist_title">Добавить в плейлист</string>
+    <string name="bottom_sheet_new_playlist_button">Новый плейлист</string>
+    <string name="playlist_save_error">Не удалось сохранить плейлист</string>
+    <string name="add_track_toast_added">Добавлено в плейлист %1$s</string>
+    <string name="add_track_toast_conflict">Трек уже добавлен в плейлист %1$s</string>
+
+
 </resources>
