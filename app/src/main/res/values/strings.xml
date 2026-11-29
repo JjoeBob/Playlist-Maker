@@ -56,6 +56,8 @@
     <string name="bottom_sheet_add_to_playlist_title">Добавить в плейлист</string>
     <string name="bottom_sheet_new_playlist_button">Новый плейлист</string>
     <string name="playlist_save_error">Не удалось сохранить плейлист</string>
+    <string name="add_track_toast_added">Добавлено в плейлист %1$s</string>
+    <string name="add_track_toast_conflict">Трек уже добавлен в плейлист %1$s</string>
 
 
 </resources>

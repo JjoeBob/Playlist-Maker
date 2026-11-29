@@ -13,6 +13,7 @@ class PlaylistDbConvertor {
     )
 
     fun map(playlistEntity: PlaylistEntity): Playlist = Playlist(
+        playlistId = playlistEntity.id,
         name = playlistEntity.name,
         description = playlistEntity.description,
         imageUri = playlistEntity.imageUri?.toUri(),

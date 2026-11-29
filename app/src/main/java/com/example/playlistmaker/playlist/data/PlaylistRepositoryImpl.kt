@@ -2,11 +2,15 @@ package com.example.playlistmaker.playlist.data
 
 import android.content.Context
 import android.net.Uri
+import androidx.room.withTransaction
 import com.example.playlistmaker.library.data.db.AppDatabase
 import com.example.playlistmaker.playlist.data.converters.PlaylistDbConvertor
+import com.example.playlistmaker.playlist.data.converters.PlaylistTrackDbConvertor
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistEntity
+import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackCrossRef
 import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistRepository
+import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -17,6 +21,7 @@ import java.util.UUID
 
 class PlaylistRepositoryImpl(
     private val playlistDbConvertor: PlaylistDbConvertor,
+    private val playlistTrackDbConvertor: PlaylistTrackDbConvertor,
     private val appDatabase: AppDatabase,
     private val context: Context
 ) : PlaylistRepository {
@@ -53,6 +58,21 @@ class PlaylistRepositoryImpl(
     override fun getPlaylists(): Flow<List<Playlist>> = flow {
         val playlists = appDatabase.playlistDao().getPlaylists()
         emit(convertFromTrackEntity(playlists))
+    }
+
+    override suspend fun addTrackToPlaylist(track: Track, playlist: Playlist): Boolean {
+        return appDatabase.withTransaction {
+            val playlistTrackCrossRef =
+                PlaylistTrackCrossRef(playlistId = playlist.playlistId, trackId = track.trackId)
+
+            if (appDatabase.playlistTrackCrossRefDao()
+                    .insertCrossRef(playlistTrackCrossRef) == -1L
+            ) return@withTransaction false
+
+            appDatabase.playlistDao().increaseTrackCount(playlistId = playlist.playlistId)
+            appDatabase.playlistTrackDao().insertNewTrack(playlistTrackDbConvertor.map(track))
+            true
+        }
     }
 
     private fun convertFromTrackEntity(playlists: List<PlaylistEntity>) =

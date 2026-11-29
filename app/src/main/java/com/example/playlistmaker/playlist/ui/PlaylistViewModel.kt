@@ -11,34 +11,41 @@ class PlaylistViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val playlistInteractor: PlaylistInteractor
 ) : ViewModel() {
-    private val playlist = Playlist(
-        savedStateHandle.get<Uri>(IMAGE_URI),
-        "",
-        null
-    )
 
     fun updateName(name: String) {
-        playlist.name = name
+        savedStateHandle[PLAYLIST_NAME] = name
     }
 
     fun updateDescription(description: String) {
-        playlist.description = description
+        savedStateHandle[PLAYLIST_DESCRIPTION] = description
     }
 
     fun updateImage(imageUri: Uri) {
-        savedStateHandle[IMAGE_URI] = imageUri
-        playlist.imageUri = imageUri
+        savedStateHandle[PLAYLIST_IMAGE_URI] = imageUri
     }
 
-    fun getImageUri(): Uri? = savedStateHandle.get<Uri>(IMAGE_URI)
+    fun getName(): String = savedStateHandle.get<String>(PLAYLIST_NAME) ?: ""
+    fun getDescription(): String = savedStateHandle.get<String>(PLAYLIST_DESCRIPTION) ?: ""
+    fun getImageUri(): Uri? = savedStateHandle.get<Uri>(PLAYLIST_IMAGE_URI)
+
 
     fun hasUnsavedChanges(): Boolean {
-        return playlist.name.isNotBlank() ||
-                !playlist.description.isNullOrBlank() ||
+        return getName().isNotBlank() ||
+                getDescription().isNotBlank() ||
                 getImageUri() != null
     }
 
     suspend fun savePlaylist(): Boolean {
+        val name = getName()
+
+        if (name.isBlank()) return false
+
+        val playlist = Playlist(
+            name = getName(),
+            description = getDescription(),
+            imageUri = getImageUri()
+        )
+
         return try {
             playlistInteractor.savePlaylist(playlist)
             true
@@ -50,6 +57,8 @@ class PlaylistViewModel(
     }
 
     companion object {
-        private const val IMAGE_URI = "image_uri"
+        private const val PLAYLIST_IMAGE_URI = "image_uri"
+        private const val PLAYLIST_NAME = "name"
+        private const val PLAYLIST_DESCRIPTION = "description"
     }
 }

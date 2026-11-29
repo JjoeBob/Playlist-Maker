@@ -29,6 +29,16 @@ class PlaylistFragment : Fragment() {
 
     private val viewModel: PlaylistViewModel by viewModel()
 
+    private val pickMedia =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                showPlaylistImage(uri)
+                viewModel.updateImage(uri)
+            }
+        }
+
+    private var isSaving = false
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -52,11 +62,16 @@ class PlaylistFragment : Fragment() {
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
-        restoreImage()
+        restoreData()
     }
 
-    private fun restoreImage() {
+    private fun restoreData() {
+        val name = viewModel.getName()
+        val description = viewModel.getDescription()
         val imageUri = viewModel.getImageUri()
+
+        binding.nameEditText.setText(name)
+        binding.descriptionEditText.setText(description)
 
         if (imageUri != null) {
             showPlaylistImage(imageUri)
@@ -95,37 +110,41 @@ class PlaylistFragment : Fragment() {
 
     private fun setupCreateButton() {
         binding.createButton.setOnClickListener {
-            viewLifecycleOwner.lifecycleScope.launch {
-                if (viewModel.savePlaylist()) {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(
-                            R.string.create_playlist_toast,
-                            binding.nameEditText.text
-                        ),
-                        Toast.LENGTH_SHORT
-                    ).show()
+            if (isSaving) return@setOnClickListener
 
-                    findNavController().popBackStack()
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        R.string.playlist_save_error,
-                        Toast.LENGTH_SHORT
-                    ).show()
+            isSaving = true
+            binding.createButton.isEnabled = false
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    if (viewModel.savePlaylist()) {
+                        Toast.makeText(
+                            requireContext(),
+                            getString(
+                                R.string.create_playlist_toast,
+                                binding.nameEditText.text
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        findNavController().popBackStack()
+                    } else {
+                        Toast.makeText(
+                            requireContext(),
+                            R.string.playlist_save_error,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } finally {
+                    isSaving = false
+                    _binding?.createButton?.isEnabled =
+                        viewModel.getName().isNotBlank()
                 }
             }
         }
     }
-    private fun setupAddPhoto() {
-        val pickMedia =
-            registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                if (uri != null) {
-                    showPlaylistImage(uri)
-                    viewModel.updateImage(uri)
-                }
-            }
 
+    private fun setupAddPhoto() {
         binding.addPhotoFrame.setOnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
@@ -148,7 +167,7 @@ class PlaylistFragment : Fragment() {
         binding.nameEditText.doOnTextChanged { text, _, _, _ ->
             val name = text?.toString().orEmpty()
             viewModel.updateName(name)
-            binding.createButton.isEnabled = name.isNotBlank()
+            binding.createButton.isEnabled = name.isNotBlank() && !isSaving
         }
     }
 

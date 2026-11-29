@@ -7,6 +7,7 @@ import com.example.playlistmaker.player.data.AudioPlayerImpl
 import com.example.playlistmaker.player.domain.api.AudioPlayer
 import com.example.playlistmaker.playlist.data.PlaylistRepositoryImpl
 import com.example.playlistmaker.playlist.data.converters.PlaylistDbConvertor
+import com.example.playlistmaker.playlist.data.converters.PlaylistTrackDbConvertor
 import com.example.playlistmaker.playlist.domain.api.PlaylistRepository
 import com.example.playlistmaker.search.data.SearchHistoryRepositoryImpl
 import com.example.playlistmaker.search.data.TracksRepositoryImpl
@@ -50,11 +51,13 @@ val repositoryModule = module {
 
     factory { PlaylistDbConvertor() }
 
+    factory { PlaylistTrackDbConvertor() }
+
     single<FavoriteTracksRepository> {
         FavoriteTracksRepositoryImpl(get(), get())
     }
 
     single<PlaylistRepository> {
-        PlaylistRepositoryImpl(get(), get(), androidContext())
+        PlaylistRepositoryImpl(get(), get(), get(), androidContext())
     }
 }

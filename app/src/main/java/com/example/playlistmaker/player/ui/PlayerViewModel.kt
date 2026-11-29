@@ -43,6 +43,10 @@ class PlayerViewModel(
     private val playlistsStateLiveData = MutableLiveData<PlaylistsState>()
     fun observePlaylistsState(): LiveData<PlaylistsState> = playlistsStateLiveData
 
+    private val addTrackResultLiveData = MutableLiveData<AddTrackResult?>()
+    fun observeAddTrackResult(): LiveData<AddTrackResult?> = addTrackResultLiveData
+
+
     fun initialize() {
         if (isInitialized) return
 
@@ -161,6 +165,22 @@ class PlayerViewModel(
                 null -> {}
             }
         }
+    }
+
+    fun addTrackToPlaylist(playlist: Playlist) {
+        viewModelScope.launch {
+            addTrackResultLiveData.postValue(
+                if (playlistInteractor.addTrackToPlaylist(track, playlist)) {
+                    AddTrackResult.Added(playlist.name)
+                } else {
+                    AddTrackResult.Conflict(playlist.name)
+                }
+            )
+        }
+    }
+
+    fun clearAddTrackResult() {
+        addTrackResultLiveData.postValue(null)
     }
 
     private fun startPlayer() {

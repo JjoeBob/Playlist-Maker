@@ -12,4 +12,7 @@ interface PlaylistDao {
 
     @Query("SELECT * FROM playlist_table ORDER BY id DESC")
     suspend fun getPlaylists(): List<PlaylistEntity>
+
+    @Query("UPDATE playlist_table SET trackCount = trackCount + 1 WHERE id = :playlistId")
+    suspend fun increaseTrackCount(playlistId: Long)
 }

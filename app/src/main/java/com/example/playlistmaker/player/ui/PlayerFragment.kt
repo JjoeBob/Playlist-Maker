@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.core.os.BundleCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.doOnLayout
@@ -26,8 +27,18 @@ import org.koin.core.parameter.parametersOf
 class PlayerFragment : Fragment() {
     private var _binding: FragmentPlayerBinding? = null
     private val binding get() = _binding!!
+
+    private val track: Track by lazy {
+        requireNotNull(
+            BundleCompat.getSerializable(
+                requireArguments(),
+                ARGS_TRACK,
+                Track::class.java
+            )
+        ) { "Track argument is required" }
+    }
+
     private val viewModel by viewModel<PlayerViewModel> {
-        val track = BundleCompat.getSerializable(requireArguments(), ARGS_TRACK, Track::class.java)
         parametersOf(track)
     }
 
@@ -57,14 +68,6 @@ class PlayerFragment : Fragment() {
             binding.playbackTime.text = it
         }
 
-        val track = requireNotNull(
-            BundleCompat.getSerializable(
-                requireArguments(),
-                ARGS_TRACK,
-                Track::class.java
-            )
-        ) { "Track argument is required" }
-
         val bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet)
 
         setupNewPlaylistButton()
@@ -73,7 +76,7 @@ class PlayerFragment : Fragment() {
         setupBottomSheet(bottomSheetBehavior)
         setupAddToPlaylistButton(bottomSheetBehavior)
         setupPlayButton()
-        setupLikeButton(track)
+        setupLikeButton()
         setupToolBar()
 
         viewModel.initialize()
@@ -84,6 +87,37 @@ class PlayerFragment : Fragment() {
 
         viewModel.observePlaylistsState().observe(viewLifecycleOwner) { state ->
             renderPlaylists(state)
+        }
+
+        viewModel.observeAddTrackResult().observe(viewLifecycleOwner) { result ->
+            if (result != null) {
+                renderAddTrackResult(result, bottomSheetBehavior)
+                viewModel.clearAddTrackResult()
+            }
+        }
+    }
+
+    private fun showToast(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    }
+
+
+    private fun renderAddTrackResult(
+        result: AddTrackResult,
+        bottomSheetBehavior: BottomSheetBehavior<LinearLayout>
+    ) {
+        when (result) {
+            is AddTrackResult.Added -> {
+                showToast(getString(R.string.add_track_toast_added, result.playlistName))
+                bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+            }
+
+            is AddTrackResult.Conflict -> showToast(
+                getString(
+                    R.string.add_track_toast_conflict,
+                    result.playlistName
+                )
+            )
         }
     }
 
@@ -106,7 +140,9 @@ class PlayerFragment : Fragment() {
     }
 
     private fun setupAdapter() {
-        playlistsAdapter = BottomSheetPlaylistsAdapter(emptyList()) { }
+        playlistsAdapter = BottomSheetPlaylistsAdapter(emptyList()) { playlist ->
+            viewModel.addTrackToPlaylist(playlist)
+        }
     }
 
     private fun setupPlaylistsRecycler() {
@@ -160,7 +196,7 @@ class PlayerFragment : Fragment() {
         }
     }
 
-    private fun setupLikeButton(track: Track) {
+    private fun setupLikeButton() {
         binding.likeButton.setOnClickListener {
             viewModel.onLikeButtonClicked(track)
         }

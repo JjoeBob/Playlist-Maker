@@ -1,10 +1,10 @@
 package com.example.playlistmaker.search.data
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.example.playlistmaker.search.domain.api.SearchHistoryRepository
 import com.example.playlistmaker.search.domain.models.Track
 import com.google.gson.Gson
-import androidx.core.content.edit
 
 class SearchHistoryRepositoryImpl(
     private val sharedPrefs: SharedPreferences,
