@@ -44,7 +44,9 @@ class PlaylistsFragment : Fragment() {
     }
 
     private fun setupAdapter() {
-        playlistsAdapter = PlaylistsAdapter(emptyList()) { }
+        playlistsAdapter = PlaylistsAdapter(emptyList()) {
+            findNavController().navigate(R.id.action_libraryFragment_to_playlistDetailsFragment)
+        }
     }
 
     private fun setupPlaylistsRecycler() {

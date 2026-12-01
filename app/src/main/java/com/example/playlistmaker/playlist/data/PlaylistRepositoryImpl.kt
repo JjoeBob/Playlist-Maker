@@ -8,6 +8,7 @@ import com.example.playlistmaker.playlist.data.converters.PlaylistDbConvertor
 import com.example.playlistmaker.playlist.data.converters.PlaylistTrackDbConvertor
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistEntity
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackCrossRef
+import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackEntity
 import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistRepository
 import com.example.playlistmaker.search.domain.models.Track
@@ -74,6 +75,14 @@ class PlaylistRepositoryImpl(
             true
         }
     }
+
+    override fun getTracksByPlaylistId(playlistId: Long): Flow<List<Track>> = flow {
+        val tracks = appDatabase.playlistTrackDao().getTracksByPlaylistId(playlistId)
+        emit(convertFromPlaylistTrackEntity(tracks))
+    }
+
+    private fun convertFromPlaylistTrackEntity(tracks: List<PlaylistTrackEntity>) =
+        tracks.map { track -> playlistTrackDbConvertor.map(track) }
 
     private fun convertFromTrackEntity(playlists: List<PlaylistEntity>) =
         playlists.map { playlist -> playlistDbConvertor.map(playlist) }

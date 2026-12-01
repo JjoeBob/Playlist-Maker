@@ -8,4 +8,5 @@ interface PlaylistInteractor {
     suspend fun savePlaylist(playlist: Playlist)
     fun getPlaylists(): Flow<List<Playlist>>
     suspend fun addTrackToPlaylist(track: Track, playlist: Playlist): Boolean
+    fun getTracksByPlaylistId(playlistId: Long) : Flow<List<Track>>
 }

@@ -19,4 +19,7 @@ class PlaylistInteractorImpl(private val playlistRepository: PlaylistRepository)
     override suspend fun addTrackToPlaylist(track: Track, playlist: Playlist): Boolean {
         return playlistRepository.addTrackToPlaylist(track, playlist)
     }
+
+    override fun getTracksByPlaylistId(playlistId: Long): Flow<List<Track>> =
+        playlistRepository.getTracksByPlaylistId(playlistId)
 }

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/yp_light_gray">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/playlistToolbar"
+            style="@style/ToolBarWithButton"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:navigationIcon="@drawable/ic_arrow_back_24" />
+
+        <ImageView
+            android:id="@+id/playlistImage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_placeholder_playlist_360"
+            app:layout_constraintDimensionRatio="h, 1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/startGuideLine16"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_begin="16dp" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/endGuideLine16"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_end="16dp" />
+
+        <TextView
+            android:id="@+id/playlistTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/ys_display_bold"
+            android:maxLines="1"
+            android:textColor="@color/yp_black"
+            android:textSize="24sp"
+            app:layout_constraintEnd_toEndOf="@id/endGuideLine16"
+            app:layout_constraintStart_toStartOf="@id/startGuideLine16"
+            app:layout_constraintTop_toBottomOf="@id/playlistImage"
+            tools:text="Очень большое название плейлиста" />
+
+        <TextView
+            android:id="@+id/releaseYear"
+            style="@style/PlaylistDetailsTextSmall"
+            android:layout_width="0dp"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            app:layout_constraintEnd_toEndOf="@id/endGuideLine16"
+            app:layout_constraintStart_toStartOf="@id/startGuideLine16"
+            app:layout_constraintTop_toBottomOf="@id/playlistTitle"
+            tools:text="2018" />
+
+        <TextView
+            android:id="@+id/totalDuration"
+            style="@style/PlaylistDetailsTextSmall"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="8dp"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@id/ellipse"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toStartOf="@id/startGuideLine16"
+            app:layout_constraintTop_toBottomOf="@id/releaseYear"
+            tools:text="335 минут" />
+
+        <ImageView
+            android:id="@+id/ellipse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_ellipse_13"
+            app:layout_constraintBottom_toBottomOf="@id/totalDuration"
+            app:layout_constraintEnd_toStartOf="@id/trackCount"
+            app:layout_constraintStart_toEndOf="@id/totalDuration"
+            app:layout_constraintTop_toTopOf="@id/totalDuration"
+            app:tint="@color/yp_black" />
+
+        <TextView
+            android:id="@+id/trackCount"
+            style="@style/PlaylistDetailsTextSmall"
+            android:layout_width="wrap_content"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            app:layout_constraintBottom_toBottomOf="@id/totalDuration"
+            app:layout_constraintEnd_toEndOf="@id/endGuideLine16"
+            app:layout_constraintStart_toEndOf="@id/ellipse"
+            app:layout_constraintTop_toTopOf="@id/totalDuration"
+            tools:text="98 треков" />
+
+        <ImageView
+            android:id="@+id/shareButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:src="@drawable/ic_playlist_details_share_24"
+            app:layout_constraintStart_toStartOf="@id/startGuideLine16"
+            app:layout_constraintTop_toBottomOf="@id/totalDuration"
+            app:tint="@color/yp_black" />
+
+        <ImageView
+            android:id="@+id/moreButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:src="@drawable/ic_playlist_details_more_24"
+            app:layout_constraintStart_toEndOf="@id/shareButton"
+            app:layout_constraintTop_toTopOf="@id/shareButton"
+            app:tint="@color/yp_black" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_bottom_sheet"
+        android:clickable="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
+        tools:behavior_peekHeight="320dp">
+
+        <View
+            android:layout_width="50dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_bottom_sheet_handle" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tracksRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="6"
+            tools:listitem="@layout/item_track" />
+
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

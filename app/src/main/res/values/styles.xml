@@ -217,4 +217,10 @@
         <item name="android:textAppearance">@style/EditHintInactiveAppearance</item>
     </style>
 
+    <style name="PlaylistDetailsTextSmall">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="fontFamily">@font/ys_display_regular</item>
+        <item name="android:textColor">@color/yp_black</item>
+        <item name="android:textSize">18sp</item>
+    </style>
 </resources>

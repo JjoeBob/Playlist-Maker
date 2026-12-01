@@ -7,7 +7,7 @@ import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistInteractor
 import java.io.IOException
 
-class PlaylistViewModel(
+class CreatePlaylistViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val playlistInteractor: PlaylistInteractor
 ) : ViewModel() {

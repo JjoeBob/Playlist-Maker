@@ -1,21 +1,20 @@
 package com.example.playlistmaker.playlist.data.converters
 
-import com.example.playlistmaker.library.data.db.entity.TrackEntity
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackEntity
 import com.example.playlistmaker.search.domain.models.Track
 
 class PlaylistTrackDbConvertor {
-    fun map(trackEntity: TrackEntity) = Track(
-        trackId = trackEntity.trackId,
-        trackName = trackEntity.trackName,
-        artistName = trackEntity.artistName,
-        trackTime = trackEntity.trackTime,
-        artworkUrl = trackEntity.artworkUrl,
-        collectionName = trackEntity.collectionName,
-        releaseDate = trackEntity.releaseDate,
-        primaryGenreName = trackEntity.primaryGenreName,
-        country = trackEntity.country,
-        previewUrl = trackEntity.previewUrl
+    fun map(playlistTrackEntity: PlaylistTrackEntity) = Track(
+        trackId = playlistTrackEntity.trackId,
+        trackName = playlistTrackEntity.trackName,
+        artistName = playlistTrackEntity.artistName,
+        trackTime = playlistTrackEntity.trackTime,
+        artworkUrl = playlistTrackEntity.artworkUrl,
+        collectionName = playlistTrackEntity.collectionName,
+        releaseDate = playlistTrackEntity.releaseDate,
+        primaryGenreName = playlistTrackEntity.primaryGenreName,
+        country = playlistTrackEntity.country,
+        previewUrl = playlistTrackEntity.previewUrl
     )
 
     fun map(track: Track) = PlaylistTrackEntity(

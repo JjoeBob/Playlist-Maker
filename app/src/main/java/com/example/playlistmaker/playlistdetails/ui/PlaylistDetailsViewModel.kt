@@ -1,0 +1,40 @@
+package com.example.playlistmaker.playlistdetails.ui
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.playlistmaker.playlist.domain.api.PlaylistInteractor
+import com.example.playlistmaker.search.domain.models.Track
+import kotlinx.coroutines.launch
+
+class PlaylistDetailsViewModel(
+    private val playlistInteractor: PlaylistInteractor
+) : ViewModel() {
+    private val playlistTrackStateLiveData = MutableLiveData<PlaylistTrackState>()
+    fun observePlaylistTrackState(): LiveData<PlaylistTrackState> = playlistTrackStateLiveData
+
+    private fun getTracksByPlaylistId(playlistId: Long) {
+        viewModelScope.launch {
+            playlistInteractor
+                .getTracksByPlaylistId(playlistId)
+                .collect { tracks ->
+                    processResult(tracks)
+                }
+        }
+    }
+
+    private fun processResult(tracks: List<Track>) {
+        if (tracks.isEmpty()) {
+            renderState(PlaylistTrackState.Empty)
+        } else {
+            renderState(PlaylistTrackState.Content(tracks))
+        }
+    }
+
+    private fun renderState(state: PlaylistTrackState) {
+        playlistTrackStateLiveData.value = state
+    }
+
+
+}
