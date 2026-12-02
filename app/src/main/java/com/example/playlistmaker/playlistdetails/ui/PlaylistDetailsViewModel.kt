@@ -4,20 +4,22 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistInteractor
 import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.launch
 
 class PlaylistDetailsViewModel(
+    private val playlist: Playlist,
     private val playlistInteractor: PlaylistInteractor
 ) : ViewModel() {
     private val playlistTrackStateLiveData = MutableLiveData<PlaylistTrackState>()
     fun observePlaylistTrackState(): LiveData<PlaylistTrackState> = playlistTrackStateLiveData
 
-    private fun getTracksByPlaylistId(playlistId: Long) {
+    fun getTracksByPlaylistId() {
         viewModelScope.launch {
             playlistInteractor
-                .getTracksByPlaylistId(playlistId)
+                .getTracksByPlaylistId(playlist.playlistId)
                 .collect { tracks ->
                     processResult(tracks)
                 }

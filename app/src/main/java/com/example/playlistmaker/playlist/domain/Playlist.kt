@@ -1,6 +1,7 @@
 package com.example.playlistmaker.playlist.domain
 
 import android.net.Uri
+import java.io.Serializable
 
 data class Playlist(
     var playlistId: Long = 0L,
@@ -8,4 +9,4 @@ data class Playlist(
     var name: String,
     var description: String?,
     var trackCount: Int = 0
-)
+) : Serializable

@@ -9,6 +9,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.FragmentPlaylistsBinding
 import com.example.playlistmaker.playlist.domain.Playlist
+import com.example.playlistmaker.playlistdetails.ui.PlaylistDetailsFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlaylistsFragment : Fragment() {
@@ -44,8 +45,11 @@ class PlaylistsFragment : Fragment() {
     }
 
     private fun setupAdapter() {
-        playlistsAdapter = PlaylistsAdapter(emptyList()) {
-            findNavController().navigate(R.id.action_libraryFragment_to_playlistDetailsFragment)
+        playlistsAdapter = PlaylistsAdapter(emptyList()) { playlist ->
+            findNavController().navigate(
+                R.id.action_libraryFragment_to_playlistDetailsFragment,
+                PlaylistDetailsFragment.createArgs(playlist)
+            )
         }
     }
 
