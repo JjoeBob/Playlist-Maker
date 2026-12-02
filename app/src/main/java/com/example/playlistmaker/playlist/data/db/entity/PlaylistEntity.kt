@@ -10,5 +10,5 @@ data class PlaylistEntity(
     val name: String,
     val description: String?,
     val imageUri: String?,
-    val trackCount: Int
+    val trackCount: Int,
 )

@@ -10,14 +10,6 @@
         android:layout_height="match_parent"
         android:background="@color/yp_light_gray">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/playlistToolbar"
-            style="@style/ToolBarWithButton"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:navigationIcon="@drawable/ic_arrow_back_24" />
-
         <ImageView
             android:id="@+id/playlistImage"
             android:layout_width="0dp"
@@ -28,6 +20,14 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/playlistToolbar"
+            style="@style/ToolBarWithButton"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:navigationIcon="@drawable/ic_arrow_back_24" />
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/startGuideLine16"
@@ -59,7 +59,7 @@
             tools:text="Очень большое название плейлиста" />
 
         <TextView
-            android:id="@+id/releaseYear"
+            android:id="@+id/playlistDescriprion"
             style="@style/PlaylistDetailsTextSmall"
             android:layout_width="0dp"
             android:layout_marginTop="8dp"
@@ -82,7 +82,7 @@
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toStartOf="@id/startGuideLine16"
-            app:layout_constraintTop_toBottomOf="@id/releaseYear"
+            app:layout_constraintTop_toBottomOf="@id/playlistDescriprion"
             tools:text="335 минут" />
 
         <ImageView
@@ -113,7 +113,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="?attr/selectableItemBackground"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:focusable="true"
             android:src="@drawable/ic_playlist_details_share_24"
@@ -126,7 +126,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:background="?attr/selectableItemBackground"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:focusable="true"
             android:src="@drawable/ic_playlist_details_more_24"

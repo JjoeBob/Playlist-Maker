@@ -48,6 +48,12 @@
         <item quantity="many">%d треков</item>
         <item quantity="other">%d треков</item>
     </plurals>
+    <plurals name="playlist_total_duration_minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минут</item>
+    </plurals>
     <string name="exit_dialog_title">Завершить создание плейлиста?</string>
     <string name="exit_dialog_message">Все несохраненные данные будут потеряны</string>
     <string name="exit_dialog_positive">Завершить</string>

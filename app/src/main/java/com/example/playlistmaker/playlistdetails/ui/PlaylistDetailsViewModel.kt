@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 class PlaylistDetailsViewModel(
     private val playlist: Playlist,
-    private val playlistInteractor: PlaylistInteractor
+    private val playlistInteractor: PlaylistInteractor,
 ) : ViewModel() {
     private val playlistTrackStateLiveData = MutableLiveData<PlaylistTrackState>()
     fun observePlaylistTrackState(): LiveData<PlaylistTrackState> = playlistTrackStateLiveData
@@ -21,18 +21,20 @@ class PlaylistDetailsViewModel(
             playlistInteractor
                 .getTracksByPlaylistId(playlist.playlistId)
                 .collect { tracks ->
-                    processResult(tracks)
+                    processResult(tracks, calculateTotalDuration(tracks))
                 }
         }
     }
 
-    private fun processResult(tracks: List<Track>) {
+    private fun processResult(tracks: List<Track>, totalDurationMins: Long) {
         if (tracks.isEmpty()) {
             renderState(PlaylistTrackState.Empty)
         } else {
-            renderState(PlaylistTrackState.Content(tracks))
+            renderState(PlaylistTrackState.Content(tracks, totalDurationMins))
         }
     }
+
+    private fun calculateTotalDuration(tracks: List<Track>): Long = tracks.sumOf { it.trackTime } / 60_000L
 
     private fun renderState(state: PlaylistTrackState) {
         playlistTrackStateLiveData.value = state

@@ -4,5 +4,5 @@ import com.example.playlistmaker.search.domain.models.Track
 
 sealed interface PlaylistTrackState {
     object Empty : PlaylistTrackState
-    data class Content(val tracks: List<Track>) : PlaylistTrackState
+    data class Content(val tracks: List<Track>, val totalDurationMins: Long) : PlaylistTrackState
 }

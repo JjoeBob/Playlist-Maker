@@ -1,7 +1,6 @@
 package com.example.playlistmaker.playlistdetails.ui
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +10,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
 import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.FragmentPlaylistDetailsBinding
 import com.example.playlistmaker.player.ui.PlayerFragment
@@ -55,8 +55,6 @@ class PlaylistDetailsFragment : Fragment() {
         val bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet)
 
         viewModel.observePlaylistTrackState().observe(viewLifecycleOwner) { state ->
-            if (state is PlaylistTrackState.Content) Log.d("RenderDebug", state.tracks.toString())
-            if (state is PlaylistTrackState.Empty) Log.d("RenderDebug", "Плейлист пустой")
             render(state)
         }
 
@@ -66,13 +64,40 @@ class PlaylistDetailsFragment : Fragment() {
         setupToolBar()
 
         viewModel.getTracksByPlaylistId()
+        bindPlaylistData()
     }
 
+    fun bindPlaylistData() {
+        with(binding) {
+            playlistTitle.text = playlist.name
+            playlistDescriprion.text = playlist.description
+            Glide.with(root)
+                .load(playlist.imageUri)
+                .placeholder(R.drawable.ic_placeholder_playlist_360)
+                .into(playlistImage)
+            trackCount.text = root.resources.getQuantityString(
+                R.plurals.playlist_track_count,
+                playlist.trackCount,
+                playlist.trackCount
+            )
+        }
+    }
 
     fun render(state: PlaylistTrackState) {
         when (state) {
-            is PlaylistTrackState.Content -> playlistTrackAdapter.updateTracks(state.tracks)
-            PlaylistTrackState.Empty -> playlistTrackAdapter.updateTracks(emptyList())
+            is PlaylistTrackState.Content -> {
+                playlistTrackAdapter.updateTracks(state.tracks)
+                binding.totalDuration.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_total_duration_minutes,
+                    state.totalDurationMins.toInt(),
+                    state.totalDurationMins
+                )
+            }
+
+            PlaylistTrackState.Empty -> {
+                playlistTrackAdapter.updateTracks(emptyList())
+                binding.totalDuration.text = "0 минут"
+            }
         }
     }
 
