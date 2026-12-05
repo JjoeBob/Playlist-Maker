@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.core.os.BundleCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.doOnLayout
@@ -21,6 +22,8 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class PlaylistDetailsFragment : Fragment() {
     private var _binding: FragmentPlaylistDetailsBinding? = null
@@ -30,7 +33,7 @@ class PlaylistDetailsFragment : Fragment() {
 
     private val playlist: Playlist by lazy {
         requireNotNull(
-            BundleCompat.getSerializable(
+            BundleCompat.getParcelable(
                 requireArguments(),
                 ARGS_PLAYLIST,
                 Playlist::class.java
@@ -56,70 +59,41 @@ class PlaylistDetailsFragment : Fragment() {
 
         val bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet)
 
-        viewModel.observePlaylistTrackState().observe(viewLifecycleOwner) { state ->
-            render(state)
-        }
+
 
         setupAdapter()
         setupPlaylistTracksRecycler()
         setupBottomSheet(bottomSheetBehavior)
         setupToolBar()
+        setupMenuButton()
+
+        viewModel.observePlaylistTrackState().observe(viewLifecycleOwner) { state ->
+            render(state)
+        }
 
         viewModel.getTracksByPlaylistId()
         bindPlaylistData()
     }
 
-    fun bindPlaylistData() {
-        with(binding) {
-            playlistTitle.text = playlist.name
-            playlistDescriprion.text = playlist.description
-            Glide.with(root)
-                .load(playlist.imageUri)
-                .placeholder(R.drawable.ic_placeholder_playlist_360)
-                .into(playlistImage)
-        }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
-    fun render(state: PlaylistTrackState) {
-        when (state) {
-            is PlaylistTrackState.Content -> {
-                playlistTrackAdapter.updateTracks(state.tracks)
-                binding.totalDuration.text = binding.root.resources.getQuantityString(
-                    R.plurals.playlist_total_duration_minutes,
-                    state.totalDurationMins.toInt(),
-                    state.totalDurationMins
-                )
-                binding.trackCount.text = binding.root.resources.getQuantityString(
-                    R.plurals.playlist_track_count,
-                    state.trackCount,
-                    state.trackCount
-                )
-            }
-
-            PlaylistTrackState.Empty -> {
-                playlistTrackAdapter.updateTracks(emptyList())
-                binding.totalDuration.text = binding.root.resources.getQuantityString(
-                    R.plurals.playlist_total_duration_minutes,
-                    0,
-                    0
-                )
-                binding.trackCount.text = binding.root.resources.getQuantityString(
-                    R.plurals.playlist_track_count,
-                    0,
-                    0
-                )
+    private fun setupShareButton(tracks: List<Track>) {
+        binding.shareButton.setOnClickListener {
+            if (tracks.isEmpty()) {
+                showToast(getString(R.string.share_button_empty_track_list))
+            } else {
+                sharePlaylist(tracks)
             }
         }
     }
 
-    private fun showDeleteDialog(track: Track) {
-        val deleteDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Хотите удалить трек?")
-            .setPositiveButton("Да") { _, _ ->
-                viewModel.deleteTrack(track)
-            }
-            .setNegativeButton("Нет") { _, _ -> }
-        deleteDialog.show()
+    private fun setupMenuButton() {
+        binding.menuButton.setOnClickListener {
+            TODO()
+        }
     }
 
     private fun setupAdapter() {
@@ -154,9 +128,93 @@ class PlaylistDetailsFragment : Fragment() {
         }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
+    fun bindPlaylistData() {
+        with(binding) {
+            playlistTitle.text = playlist.name
+            playlistDescriprion.text = playlist.description
+            Glide.with(root)
+                .load(playlist.imageUri)
+                .placeholder(R.drawable.ic_placeholder_playlist_360)
+                .into(playlistImage)
+        }
+    }
+
+    fun render(state: PlaylistTrackState) {
+        when (state) {
+            is PlaylistTrackState.Content -> {
+                playlistTrackAdapter.updateTracks(state.tracks)
+                setupShareButton(state.tracks)
+                binding.totalDuration.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_total_duration_minutes,
+                    state.totalDurationMins.toInt(),
+                    state.totalDurationMins
+                )
+                binding.trackCount.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    state.tracks.size,
+                    state.tracks.size
+                )
+            }
+
+            PlaylistTrackState.Empty -> {
+                playlistTrackAdapter.updateTracks(emptyList())
+                setupShareButton(emptyList())
+                binding.totalDuration.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_total_duration_minutes,
+                    0,
+                    0
+                )
+                binding.trackCount.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    0,
+                    0
+                )
+            }
+        }
+    }
+
+
+    private fun sharePlaylist(tracks: List<Track>) {
+        val tracksString = StringBuilder()
+        tracks.forEachIndexed { index, track ->
+            tracksString.append(
+                "${index + 1}. ${track.artistName} - ${track.trackName} (${
+                    timeFormatter.format(
+                        track.trackTime
+                    )
+                })\n"
+            )
+        }
+        val sharingString = buildString {
+            appendLine(playlist.name)
+            if (!playlist.description.isNullOrBlank()) {
+                appendLine(playlist.description)
+            }
+            appendLine(
+                binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    tracks.size,
+                    tracks.size
+                )
+            )
+            appendLine()
+            appendLine(tracksString)
+        }
+        viewModel.share(sharingString)
+    }
+
+    private fun showDeleteDialog(track: Track) {
+        val deleteDialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.delete_track_dialog_title))
+            .setPositiveButton(getString(R.string.delete_track_dialog_positive)) { _, _ ->
+                viewModel.deleteTrack(track)
+            }
+            .setNegativeButton(getString(R.string.delete_track_dialog_negative)) { _, _ -> }
+        deleteDialog.show()
+    }
+
+    private fun showToast(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
     }
 
     companion object {
@@ -164,5 +222,6 @@ class PlaylistDetailsFragment : Fragment() {
 
         private const val ARGS_PLAYLIST = "playlist"
         fun createArgs(playlist: Playlist) = bundleOf(ARGS_PLAYLIST to playlist)
+        private val timeFormatter = SimpleDateFormat("mm:ss", Locale.getDefault())
     }
 }

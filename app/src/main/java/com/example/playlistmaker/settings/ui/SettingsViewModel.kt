@@ -26,7 +26,7 @@ class SettingsViewModel(
     }
 
     fun share() {
-        sharingInteractor.share()
+        sharingInteractor.shareApp()
     }
 
     fun openSupport() {

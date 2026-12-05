@@ -38,6 +38,6 @@ val viewModelModule = module {
     }
 
     viewModel<PlaylistDetailsViewModel> { (playlist: Playlist) ->
-        PlaylistDetailsViewModel(playlist, get())
+        PlaylistDetailsViewModel(playlist, get(), get())
     }
 }
