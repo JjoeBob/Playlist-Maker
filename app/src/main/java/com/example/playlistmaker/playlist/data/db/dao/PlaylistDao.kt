@@ -4,15 +4,24 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistEntity
+import com.example.playlistmaker.playlist.data.db.entity.PlaylistWithTrackCount
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PlaylistDao {
     @Insert
     suspend fun insertPlaylist(playlist: PlaylistEntity)
 
-    @Query("SELECT * FROM playlist_table ORDER BY id DESC")
-    suspend fun getPlaylists(): List<PlaylistEntity>
-
-    @Query("UPDATE playlist_table SET trackCount = trackCount + 1 WHERE id = :playlistId")
-    suspend fun increaseTrackCount(playlistId: Long)
+    @Query(
+        """
+            SELECT playlist_table.*, (
+                SELECT COUNT(*)
+                FROM playlist_track_cross_ref
+                WHERE playlistId = playlist_table.id
+            ) AS trackCount
+            FROM playlist_table
+            ORDER BY id DESC
+        """
+    )
+    fun getPlaylists(): Flow<List<PlaylistWithTrackCount>>
 }

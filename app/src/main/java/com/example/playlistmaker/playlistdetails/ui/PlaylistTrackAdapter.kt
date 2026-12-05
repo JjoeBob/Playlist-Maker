@@ -14,7 +14,8 @@ import java.util.Locale
 
 class PlaylistTrackAdapter(
     private var tracks: List<Track>,
-    private val onClickTrack: (Track) -> Unit
+    private val onClickTrack: (Track) -> Unit,
+    private val onHoldTrack: (Track) -> Unit
 ) :
     RecyclerView.Adapter<PlaylistTrackAdapter.PlaylistTrackViewHolder>() {
     override fun onCreateViewHolder(
@@ -28,7 +29,7 @@ class PlaylistTrackAdapter(
         holder: PlaylistTrackViewHolder,
         position: Int
     ) {
-        holder.bind(tracks[position], onClickTrack)
+        holder.bind(tracks[position], onClickTrack, onHoldTrack)
     }
 
     override fun getItemCount(): Int {
@@ -42,7 +43,7 @@ class PlaylistTrackAdapter(
 
     class PlaylistTrackViewHolder(private val binding: ItemTrackBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(track: Track, onClickTrack: (Track) -> Unit) {
+        fun bind(track: Track, onClickTrack: (Track) -> Unit, onHoldTrack: (Track) -> Unit) {
             with(binding) {
                 trackTitle.text = track.trackName
                 trackArtist.text = track.artistName
@@ -56,6 +57,11 @@ class PlaylistTrackAdapter(
 
                 itemView.setOnClickListener {
                     onClickTrack(track)
+                }
+
+                itemView.setOnLongClickListener {
+                    onHoldTrack(track)
+                    true
                 }
             }
         }

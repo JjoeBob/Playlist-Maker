@@ -15,8 +15,10 @@ import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.FragmentPlaylistDetailsBinding
 import com.example.playlistmaker.player.ui.PlayerFragment
 import com.example.playlistmaker.playlist.domain.Playlist
+import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.utils.dpToPx
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 
@@ -75,11 +77,6 @@ class PlaylistDetailsFragment : Fragment() {
                 .load(playlist.imageUri)
                 .placeholder(R.drawable.ic_placeholder_playlist_360)
                 .into(playlistImage)
-            trackCount.text = root.resources.getQuantityString(
-                R.plurals.playlist_track_count,
-                playlist.trackCount,
-                playlist.trackCount
-            )
         }
     }
 
@@ -92,22 +89,52 @@ class PlaylistDetailsFragment : Fragment() {
                     state.totalDurationMins.toInt(),
                     state.totalDurationMins
                 )
+                binding.trackCount.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    state.trackCount,
+                    state.trackCount
+                )
             }
 
             PlaylistTrackState.Empty -> {
                 playlistTrackAdapter.updateTracks(emptyList())
-                binding.totalDuration.text = "0 минут"
+                binding.totalDuration.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_total_duration_minutes,
+                    0,
+                    0
+                )
+                binding.trackCount.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    0,
+                    0
+                )
             }
         }
     }
 
+    private fun showDeleteDialog(track: Track) {
+        val deleteDialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Хотите удалить трек?")
+            .setPositiveButton("Да") { _, _ ->
+                viewModel.deleteTrack(track)
+            }
+            .setNegativeButton("Нет") { _, _ -> }
+        deleteDialog.show()
+    }
+
     private fun setupAdapter() {
-        playlistTrackAdapter = PlaylistTrackAdapter(emptyList()) { track ->
-            findNavController().navigate(
-                R.id.action_playlistDetailsFragment_to_playerFragment,
-                PlayerFragment.createArgs(track)
-            )
-        }
+        playlistTrackAdapter = PlaylistTrackAdapter(
+            emptyList(),
+            onClickTrack = { track ->
+                findNavController().navigate(
+                    R.id.action_playlistDetailsFragment_to_playerFragment,
+                    PlayerFragment.createArgs(track)
+                )
+            },
+            onHoldTrack = { track ->
+                showDeleteDialog(track)
+            }
+        )
     }
 
     private fun setupPlaylistTracksRecycler() {

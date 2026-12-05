@@ -22,4 +22,11 @@ class PlaylistInteractorImpl(private val playlistRepository: PlaylistRepository)
 
     override fun getTracksByPlaylistId(playlistId: Long): Flow<List<Track>> =
         playlistRepository.getTracksByPlaylistId(playlistId)
+
+    override suspend fun deleteTrack(
+        playlist: Playlist,
+        track: Track
+    ) {
+        playlistRepository.deleteTrack(playlist, track)
+    }
 }

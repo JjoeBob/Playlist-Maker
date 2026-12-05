@@ -9,4 +9,5 @@ interface PlaylistInteractor {
     fun getPlaylists(): Flow<List<Playlist>>
     suspend fun addTrackToPlaylist(track: Track, playlist: Playlist): Boolean
     fun getTracksByPlaylistId(playlistId: Long) : Flow<List<Track>>
+    suspend fun deleteTrack(playlist: Playlist, track: Track)
 }

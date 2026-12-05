@@ -6,15 +6,15 @@ import androidx.room.withTransaction
 import com.example.playlistmaker.library.data.db.AppDatabase
 import com.example.playlistmaker.playlist.data.converters.PlaylistDbConvertor
 import com.example.playlistmaker.playlist.data.converters.PlaylistTrackDbConvertor
-import com.example.playlistmaker.playlist.data.db.entity.PlaylistEntity
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackCrossRef
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackEntity
+import com.example.playlistmaker.playlist.data.db.entity.PlaylistWithTrackCount
 import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistRepository
 import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -56,10 +56,10 @@ class PlaylistRepositoryImpl(
         appDatabase.playlistDao().insertPlaylist(playlistEntity)
     }
 
-    override fun getPlaylists(): Flow<List<Playlist>> = flow {
-        val playlists = appDatabase.playlistDao().getPlaylists()
-        emit(convertFromTrackEntity(playlists))
-    }
+    override fun getPlaylists(): Flow<List<Playlist>> =
+        appDatabase.playlistDao().getPlaylists().map { playlists ->
+            convertPlaylists(playlists)
+        }
 
     override suspend fun addTrackToPlaylist(track: Track, playlist: Playlist): Boolean {
         return appDatabase.withTransaction {
@@ -70,20 +70,28 @@ class PlaylistRepositoryImpl(
                     .insertCrossRef(playlistTrackCrossRef) == -1L
             ) return@withTransaction false
 
-            appDatabase.playlistDao().increaseTrackCount(playlistId = playlist.playlistId)
             appDatabase.playlistTrackDao().insertNewTrack(playlistTrackDbConvertor.map(track))
             true
         }
     }
 
-    override fun getTracksByPlaylistId(playlistId: Long): Flow<List<Track>> = flow {
-        val tracks = appDatabase.playlistTrackDao().getTracksByPlaylistId(playlistId)
-        emit(convertFromPlaylistTrackEntity(tracks))
-    }
+    override fun getTracksByPlaylistId(playlistId: Long): Flow<List<Track>> =
+        appDatabase.playlistTrackDao().getTracksByPlaylistId(playlistId).map { tracks ->
+            convertFromPlaylistTrackEntity(tracks)
+        }
 
+    override suspend fun deleteTrack(
+        playlist: Playlist,
+        track: Track
+    ) {
+        val playlistTrackCrossRef =
+            PlaylistTrackCrossRef(playlistId = playlist.playlistId, trackId = track.trackId)
+
+        appDatabase.playlistTrackCrossRefDao().deleteCrossRef(playlistTrackCrossRef)
+    }
     private fun convertFromPlaylistTrackEntity(tracks: List<PlaylistTrackEntity>) =
         tracks.map { track -> playlistTrackDbConvertor.map(track) }
 
-    private fun convertFromTrackEntity(playlists: List<PlaylistEntity>) =
-        playlists.map { playlist -> playlistDbConvertor.map(playlist) }
+    private fun convertPlaylists(playlists: List<PlaylistWithTrackCount>) =
+        playlists.map { playlistWithTrackCount -> playlistDbConvertor.map(playlistWithTrackCount) }
 }

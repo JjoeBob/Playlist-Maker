@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PlaylistTrackDao {
@@ -20,5 +21,5 @@ interface PlaylistTrackDao {
         WHERE playlist_track_cross_ref.playlistId = :playlistId
         """
     )
-    suspend fun getTracksByPlaylistId(playlistId: Long): List<PlaylistTrackEntity>
+    fun getTracksByPlaylistId(playlistId: Long): Flow<List<PlaylistTrackEntity>>
 }

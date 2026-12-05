@@ -21,24 +21,28 @@ class PlaylistDetailsViewModel(
             playlistInteractor
                 .getTracksByPlaylistId(playlist.playlistId)
                 .collect { tracks ->
-                    processResult(tracks, calculateTotalDuration(tracks))
+                    processResult(tracks, calculateTotalDuration(tracks), tracks.size)
                 }
         }
     }
-
-    private fun processResult(tracks: List<Track>, totalDurationMins: Long) {
-        if (tracks.isEmpty()) {
-            renderState(PlaylistTrackState.Empty)
-        } else {
-            renderState(PlaylistTrackState.Content(tracks, totalDurationMins))
+    fun deleteTrack(track: Track) {
+        viewModelScope.launch {
+            playlistInteractor.deleteTrack(playlist, track)
         }
     }
 
-    private fun calculateTotalDuration(tracks: List<Track>): Long = tracks.sumOf { it.trackTime } / 60_000L
+    private fun processResult(tracks: List<Track>, totalDurationMins: Long, trackCount: Int) {
+        if (tracks.isEmpty()) {
+            renderState(PlaylistTrackState.Empty)
+        } else {
+            renderState(PlaylistTrackState.Content(tracks, totalDurationMins, trackCount))
+        }
+    }
+
+    private fun calculateTotalDuration(tracks: List<Track>): Long =
+        tracks.sumOf { it.trackTime } / 60_000L
 
     private fun renderState(state: PlaylistTrackState) {
         playlistTrackStateLiveData.value = state
     }
-
-
 }
