@@ -2,6 +2,7 @@ package com.example.playlistmaker.playlist.data
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log.e
 import androidx.room.withTransaction
 import com.example.playlistmaker.library.data.db.AppDatabase
 import com.example.playlistmaker.playlist.data.converters.PlaylistDbConvertor
@@ -12,6 +13,7 @@ import com.example.playlistmaker.playlist.data.db.entity.PlaylistWithTrackCount
 import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistRepository
 import com.example.playlistmaker.search.domain.models.Track
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -89,6 +91,24 @@ class PlaylistRepositoryImpl(
 
         appDatabase.playlistTrackCrossRefDao().deleteCrossRef(playlistTrackCrossRef)
     }
+
+    override suspend fun deletePlaylist(playlist: Playlist): Boolean {
+        return try {
+            appDatabase.withTransaction {
+                appDatabase.playlistTrackCrossRefDao().deletePlaylist(playlist.playlistId)
+                val deletedRows =
+                    appDatabase.playlistDao().deletePlaylist(playlist.playlistId)
+                check(deletedRows == 1)
+            }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e("PlaylistDelete", "Ошибка удаления", e)
+            false
+        }
+    }
+
     private fun convertFromPlaylistTrackEntity(tracks: List<PlaylistTrackEntity>) =
         tracks.map { track -> playlistTrackDbConvertor.map(track) }
 

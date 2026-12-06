@@ -24,4 +24,7 @@ interface PlaylistDao {
         """
     )
     fun getPlaylists(): Flow<List<PlaylistWithTrackCount>>
+
+    @Query("DELETE FROM playlist_table WHERE id = :playlistId")
+    suspend fun deletePlaylist(playlistId: Long): Int
 }

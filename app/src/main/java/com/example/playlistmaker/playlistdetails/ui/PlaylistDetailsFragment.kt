@@ -9,9 +9,11 @@ import android.widget.Toast
 import androidx.core.os.BundleCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.FragmentPlaylistDetailsBinding
 import com.example.playlistmaker.player.ui.PlayerFragment
@@ -57,21 +59,25 @@ class PlaylistDetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet)
-
-
+        val trackBottomSheetBehavior = BottomSheetBehavior.from(binding.trackBottomSheet)
+        val menuBottomSheetBehavior = BottomSheetBehavior.from(binding.menuBottomSheet)
 
         setupAdapter()
         setupPlaylistTracksRecycler()
-        setupBottomSheet(bottomSheetBehavior)
+        setupBottomSheetsBehavior(trackBottomSheetBehavior, menuBottomSheetBehavior)
         setupToolBar()
-        setupMenuButton()
+        setupMenuButton(menuBottomSheetBehavior)
+        setupMenuItems()
 
         viewModel.observePlaylistTrackState().observe(viewLifecycleOwner) { state ->
             render(state)
         }
 
         viewModel.getTracksByPlaylistId()
+
+        viewModel.observeDeletePlaylistResult().observe(viewLifecycleOwner) { isDeleted ->
+            navigateUpIfDeleted(isDeleted)
+        }
         bindPlaylistData()
     }
 
@@ -80,8 +86,21 @@ class PlaylistDetailsFragment : Fragment() {
         _binding = null
     }
 
-    private fun setupShareButton(tracks: List<Track>) {
+    private fun setupMenuItems() {
+        binding.deleteMenuItem.setOnClickListener {
+            showDeletePlaylistDialog()
+        }
+    }
+
+    private fun setupShareButtons(tracks: List<Track>) {
         binding.shareButton.setOnClickListener {
+            if (tracks.isEmpty()) {
+                showToast(getString(R.string.share_button_empty_track_list))
+            } else {
+                sharePlaylist(tracks)
+            }
+        }
+        binding.shareMenuItem.setOnClickListener {
             if (tracks.isEmpty()) {
                 showToast(getString(R.string.share_button_empty_track_list))
             } else {
@@ -90,9 +109,9 @@ class PlaylistDetailsFragment : Fragment() {
         }
     }
 
-    private fun setupMenuButton() {
+    private fun setupMenuButton(menuBottomSheetBehavior: BottomSheetBehavior<LinearLayout>) {
         binding.menuButton.setOnClickListener {
-            TODO()
+            menuBottomSheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
         }
     }
 
@@ -106,7 +125,7 @@ class PlaylistDetailsFragment : Fragment() {
                 )
             },
             onHoldTrack = { track ->
-                showDeleteDialog(track)
+                showDeleteTrackDialog(track)
             }
         )
     }
@@ -115,11 +134,27 @@ class PlaylistDetailsFragment : Fragment() {
         binding.tracksRecycler.adapter = playlistTrackAdapter
     }
 
-    private fun setupBottomSheet(bottomSheetBehavior: BottomSheetBehavior<LinearLayout>) {
-        binding.root.doOnLayout {
-            bottomSheetBehavior.peekHeight =
-                it.height - binding.shareButton.bottom - BUTTONS_BOTTOM_MARGIN.dpToPx(requireContext())
+    private fun setupBottomSheetsBehavior(
+        trackBottomSheetBehavior: BottomSheetBehavior<LinearLayout>,
+        menuBottomSheetBehavior: BottomSheetBehavior<LinearLayout>
+    ) {
+        binding.scrim.setOnClickListener {
+            menuBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
         }
+        binding.root.doOnLayout {
+            trackBottomSheetBehavior.peekHeight =
+                it.height - binding.shareButton.bottom - BUTTONS_BOTTOM_MARGIN.dpToPx(requireContext())
+            menuBottomSheetBehavior.peekHeight = (it.height * 0.48f).toInt()
+        }
+        menuBottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+        menuBottomSheetBehavior.addBottomSheetCallback(object :
+            BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(bottomSheet: View, newState: Int) {
+                binding.scrim.isVisible = newState != BottomSheetBehavior.STATE_HIDDEN
+            }
+
+            override fun onSlide(p0: View, p1: Float) {}
+        })
     }
 
     private fun setupToolBar() {
@@ -136,6 +171,14 @@ class PlaylistDetailsFragment : Fragment() {
                 .load(playlist.imageUri)
                 .placeholder(R.drawable.ic_placeholder_playlist_360)
                 .into(playlistImage)
+
+            playlistInfo.playlistName.text = playlist.name
+            Glide.with(root)
+                .load(playlist.imageUri)
+                .fitCenter()
+                .transform(RoundedCorners(2f.dpToPx(root.context)))
+                .placeholder(R.drawable.ic_placeholder_album_45)
+                .into(playlistInfo.playlistImage)
         }
     }
 
@@ -143,7 +186,7 @@ class PlaylistDetailsFragment : Fragment() {
         when (state) {
             is PlaylistTrackState.Content -> {
                 playlistTrackAdapter.updateTracks(state.tracks)
-                setupShareButton(state.tracks)
+                setupShareButtons(state.tracks)
                 binding.totalDuration.text = binding.root.resources.getQuantityString(
                     R.plurals.playlist_total_duration_minutes,
                     state.totalDurationMins.toInt(),
@@ -154,17 +197,27 @@ class PlaylistDetailsFragment : Fragment() {
                     state.tracks.size,
                     state.tracks.size
                 )
+                binding.playlistInfo.trackCount.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    state.tracks.size,
+                    state.tracks.size
+                )
             }
 
             PlaylistTrackState.Empty -> {
                 playlistTrackAdapter.updateTracks(emptyList())
-                setupShareButton(emptyList())
+                setupShareButtons(emptyList())
                 binding.totalDuration.text = binding.root.resources.getQuantityString(
                     R.plurals.playlist_total_duration_minutes,
                     0,
                     0
                 )
                 binding.trackCount.text = binding.root.resources.getQuantityString(
+                    R.plurals.playlist_track_count,
+                    0,
+                    0
+                )
+                binding.playlistInfo.trackCount.text = binding.root.resources.getQuantityString(
                     R.plurals.playlist_track_count,
                     0,
                     0
@@ -203,13 +256,27 @@ class PlaylistDetailsFragment : Fragment() {
         viewModel.share(sharingString)
     }
 
-    private fun showDeleteDialog(track: Track) {
+    private fun navigateUpIfDeleted(isDeleted: Boolean) {
+        if (isDeleted) findNavController().navigateUp()
+    }
+
+    private fun showDeleteTrackDialog(track: Track) {
         val deleteDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.delete_track_dialog_title))
             .setPositiveButton(getString(R.string.delete_track_dialog_positive)) { _, _ ->
                 viewModel.deleteTrack(track)
             }
             .setNegativeButton(getString(R.string.delete_track_dialog_negative)) { _, _ -> }
+        deleteDialog.show()
+    }
+
+    private fun showDeletePlaylistDialog() {
+        val deleteDialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Хотите удалить плейлист «${playlist.name}»?")
+            .setPositiveButton("Да") { _, _ ->
+                viewModel.deletePlaylist()
+            }
+            .setNegativeButton("Нет") { _, _ -> }
         deleteDialog.show()
     }
 

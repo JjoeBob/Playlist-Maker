@@ -254,12 +254,8 @@
     </androidx.core.widget.NestedScrollView>
 
     <View
-        android:id="@+id/overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/yp_black_50"
-        android:clickable="true"
-        android:visibility="gone" />
+        android:id="@+id/scrim"
+        style="@style/BottomSheetScrim"/>
 
     <LinearLayout
         android:id="@+id/bottomSheet"

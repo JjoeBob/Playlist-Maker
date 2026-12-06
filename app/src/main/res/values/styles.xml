@@ -223,4 +223,33 @@
         <item name="android:textColor">@color/yp_black</item>
         <item name="android:textSize">18sp</item>
     </style>
+
+    <style name="BottomSheetHandle">
+        <item name="android:layout_height">4dp</item>
+        <item name="android:layout_width">50dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/bg_bottom_sheet_handle</item>
+    </style>
+
+    <style name="BottomSheetScrim">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@color/yp_black_50</item>
+        <item name="android:clickable">true</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="PlaylistDetailsBottomSheetMenuItem">
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/ys_display_regular</item>
+        <item name="android:paddingVertical">20dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">44dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>

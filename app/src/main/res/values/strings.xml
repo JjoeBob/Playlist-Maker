@@ -68,6 +68,9 @@
     <string name="delete_track_dialog_positive">Да</string>
     <string name="delete_track_dialog_negative">Нет</string>
     <string name="share_button_empty_track_list">В этом плейлисте нет списка треков, которым можно поделиться</string>
+    <string name="playlist_menu_share">Поделиться</string>
+    <string name="playlist_menu_edit">Редактировать информацию</string>
+    <string name="playlist_menu_delete">Удалить плейлист</string>
 
 
 </resources>

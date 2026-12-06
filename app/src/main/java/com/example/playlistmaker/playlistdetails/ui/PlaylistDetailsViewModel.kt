@@ -18,6 +18,9 @@ class PlaylistDetailsViewModel(
     private val playlistTrackStateLiveData = MutableLiveData<PlaylistTrackState>()
     fun observePlaylistTrackState(): LiveData<PlaylistTrackState> = playlistTrackStateLiveData
 
+    private val deletePlaylistResultLiveData = MutableLiveData<Boolean>()
+    fun observeDeletePlaylistResult(): LiveData<Boolean> = deletePlaylistResultLiveData
+
     fun getTracksByPlaylistId() {
         viewModelScope.launch {
             playlistInteractor
@@ -51,5 +54,11 @@ class PlaylistDetailsViewModel(
 
     fun share(text: String) {
         sharingInteractor.sharePlaylist(text)
+    }
+
+    fun deletePlaylist() {
+        viewModelScope.launch {
+            deletePlaylistResultLiveData.value = playlistInteractor.deletePlaylist(playlist)
+        }
     }
 }

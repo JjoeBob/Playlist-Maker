@@ -29,4 +29,8 @@ class PlaylistInteractorImpl(private val playlistRepository: PlaylistRepository)
     ) {
         playlistRepository.deleteTrack(playlist, track)
     }
+
+    override suspend fun deletePlaylist(playlist: Playlist): Boolean {
+        return playlistRepository.deletePlaylist(playlist)
+    }
 }

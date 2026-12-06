@@ -136,7 +136,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
-        android:id="@+id/bottomSheet"
+        android:id="@+id/trackBottomSheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_bottom_sheet"
@@ -146,11 +146,7 @@
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
         tools:behavior_peekHeight="320dp">
 
-        <View
-            android:layout_width="50dp"
-            android:layout_height="4dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_bottom_sheet_handle" />
+        <View style="@style/BottomSheetHandle" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/tracksRecycler"
@@ -162,5 +158,47 @@
             tools:itemCount="6"
             tools:listitem="@layout/item_track" />
 
+    </LinearLayout>
+
+    <View
+        android:id="@+id/scrim"
+        style="@style/BottomSheetScrim" />
+
+    <LinearLayout
+        android:id="@+id/menuBottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_bottom_sheet"
+        android:clickable="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:behavior_hideable="true"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
+        tools:behavior_peekHeight="440dp">
+
+        <View style="@style/BottomSheetHandle" />
+
+        <include
+            android:id="@+id/playlistInfo"
+            layout="@layout/view_playlist_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/shareMenuItem"
+            style="@style/PlaylistDetailsBottomSheetMenuItem"
+            android:layout_marginTop="8dp"
+            android:text="@string/playlist_menu_share" />
+
+        <TextView
+            android:id="@+id/editMenuItem"
+            style="@style/PlaylistDetailsBottomSheetMenuItem"
+            android:text="@string/playlist_menu_edit" />
+
+        <TextView
+            android:id="@+id/deleteMenuItem"
+            style="@style/PlaylistDetailsBottomSheetMenuItem"
+            android:text="@string/playlist_menu_delete" />
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
