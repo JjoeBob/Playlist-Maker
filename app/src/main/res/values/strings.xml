@@ -71,6 +71,14 @@
     <string name="playlist_menu_share">Поделиться</string>
     <string name="playlist_menu_edit">Редактировать информацию</string>
     <string name="playlist_menu_delete">Удалить плейлист</string>
+    <string name="delete_playlist_dialog_title">Удалить плейлист</string>
+    <string name="delete_playlist_dialog_message">Вы уверены, что хотите удалить этот плейлист?</string>
+    <string name="delete_playlist_dialog_positive">Удалить</string>
+    <string name="delete_playlist_dialog_negative">Отмена</string>
+    <string name="playlist_edit_save_button">Сохранить</string>
+    <string name="playlist_edit_title">Редактировать</string>
+    <string name="playlist_empty_tracks">В этом плейлисте нет треков</string>
+    <string name="playlist_delete_error">Не удалось удалить плейлист</string>
 
 
 </resources>

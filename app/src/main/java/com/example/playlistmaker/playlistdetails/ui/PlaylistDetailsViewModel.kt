@@ -8,10 +8,11 @@ import com.example.playlistmaker.playlist.domain.Playlist
 import com.example.playlistmaker.playlist.domain.api.PlaylistInteractor
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.sharing.domain.api.SharingInteractor
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class PlaylistDetailsViewModel(
-    private val playlist: Playlist,
+    private val playlistId: Long,
     private val playlistInteractor: PlaylistInteractor,
     private val sharingInteractor: SharingInteractor
 ) : ViewModel() {
@@ -21,23 +22,49 @@ class PlaylistDetailsViewModel(
     private val deletePlaylistResultLiveData = MutableLiveData<Boolean>()
     fun observeDeletePlaylistResult(): LiveData<Boolean> = deletePlaylistResultLiveData
 
+    private val playlistLiveData = MutableLiveData<Playlist?>()
+    fun observePlaylist(): LiveData<Playlist?> = playlistLiveData
+
+    fun getPlaylist(): Playlist? = playlistLiveData.value
+
+    private var tracksJob: Job? = null
+    private var playlistJob: Job? = null
+
     fun getTracksByPlaylistId() {
-        viewModelScope.launch {
+        if (tracksJob?.isActive == true) return
+
+        tracksJob = viewModelScope.launch {
             playlistInteractor
-                .getTracksByPlaylistId(playlist.playlistId)
+                .getTracksByPlaylistId(playlistId)
                 .collect { tracks ->
-                    processResult(tracks, calculateTotalDuration(tracks))
+                    processTracksResult(tracks, calculateTotalDuration(tracks))
                 }
         }
     }
 
-    fun deleteTrack(track: Track) {
-        viewModelScope.launch {
-            playlistInteractor.deleteTrack(playlist, track)
+    fun getPlaylistById(playlistId: Long) {
+        if (playlistJob?.isActive == true) return
+
+        playlistJob = viewModelScope.launch {
+            playlistInteractor
+                .getPlaylistById(playlistId)
+                .collect { playlist ->
+                    processPlaylistResult(playlist)
+                }
         }
     }
 
-    private fun processResult(tracks: List<Track>, totalDurationMins: Long) {
+    private fun processPlaylistResult(playlist: Playlist?) {
+        playlistLiveData.value = playlist
+    }
+
+    fun deleteTrack(track: Track) {
+        viewModelScope.launch {
+            playlistInteractor.deleteTrack(playlistLiveData.value ?: return@launch, track)
+        }
+    }
+
+    private fun processTracksResult(tracks: List<Track>, totalDurationMins: Long) {
         if (tracks.isEmpty()) {
             renderState(PlaylistTrackState.Empty)
         } else {
@@ -58,7 +85,8 @@ class PlaylistDetailsViewModel(
 
     fun deletePlaylist() {
         viewModelScope.launch {
-            deletePlaylistResultLiveData.value = playlistInteractor.deletePlaylist(playlist)
+            deletePlaylistResultLiveData.value =
+                playlistInteractor.deletePlaylist(playlistLiveData.value ?: return@launch)
         }
     }
 }

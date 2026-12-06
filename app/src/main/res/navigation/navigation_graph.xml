@@ -45,15 +45,23 @@
     <fragment
         android:id="@+id/playlistFragment"
         android:name="com.example.playlistmaker.playlist.ui.CreatePlaylistFragment"
-        android:label="PlaylistFragment"
-        tools:layout="@layout/fragment_create_playlist" />
+        android:label="CreatePlaylistFragment"
+        tools:layout="@layout/fragment_playlist_form" />
     <fragment
         android:id="@+id/playlistDetailsFragment"
         android:name="com.example.playlistmaker.playlistdetails.ui.PlaylistDetailsFragment"
         android:label="PlaylistDetailsFragment"
-        tools:layout="@layout/fragment_playlist_details" >
+        tools:layout="@layout/fragment_playlist_details">
         <action
             android:id="@+id/action_playlistDetailsFragment_to_playerFragment"
             app:destination="@id/playerFragment" />
+        <action
+            android:id="@+id/action_playlistDetailsFragment_to_editPlaylistFragment"
+            app:destination="@id/editPlaylistFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/editPlaylistFragment"
+        android:name="com.example.playlistmaker.playlist.ui.EditPlaylistFragment"
+        android:label="EditPlaylistFragment"
+        tools:layout="@layout/fragment_playlist_form" />
 </navigation>

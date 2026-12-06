@@ -33,4 +33,11 @@ class PlaylistInteractorImpl(private val playlistRepository: PlaylistRepository)
     override suspend fun deletePlaylist(playlist: Playlist): Boolean {
         return playlistRepository.deletePlaylist(playlist)
     }
+
+    override suspend fun editPlaylist(playlist: Playlist) =
+        playlistRepository.editPlaylist(playlist)
+
+
+    override fun getPlaylistById(playlistId: Long): Flow<Playlist?> =
+        playlistRepository.getPlaylistById(playlistId)
 }

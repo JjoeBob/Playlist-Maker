@@ -48,7 +48,7 @@ class PlaylistsFragment : Fragment() {
         playlistsAdapter = PlaylistsAdapter(emptyList()) { playlist ->
             findNavController().navigate(
                 R.id.action_libraryFragment_to_playlistDetailsFragment,
-                PlaylistDetailsFragment.createArgs(playlist)
+                PlaylistDetailsFragment.createArgs(playlist.playlistId)
             )
         }
     }

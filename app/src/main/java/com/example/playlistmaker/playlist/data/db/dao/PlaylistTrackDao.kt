@@ -19,7 +19,21 @@ interface PlaylistTrackDao {
         INNER JOIN playlist_track_cross_ref 
         ON playlist_track_cross_ref.trackId = playlist_track_table.trackId
         WHERE playlist_track_cross_ref.playlistId = :playlistId
+        ORDER BY playlist_track_cross_ref.addedAt DESC
         """
     )
     fun getTracksByPlaylistId(playlistId: Long): Flow<List<PlaylistTrackEntity>>
+
+    @Query(
+        """
+        DELETE FROM playlist_track_table
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM playlist_track_cross_ref
+            WHERE playlist_track_cross_ref.trackId =
+                  playlist_track_table.trackId
+        )
+        """
+    )
+    suspend fun deleteUnusedTracks()
 }

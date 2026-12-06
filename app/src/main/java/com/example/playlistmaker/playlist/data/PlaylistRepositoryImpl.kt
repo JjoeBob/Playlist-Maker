@@ -16,6 +16,7 @@ import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -86,10 +87,13 @@ class PlaylistRepositoryImpl(
         playlist: Playlist,
         track: Track
     ) {
-        val playlistTrackCrossRef =
-            PlaylistTrackCrossRef(playlistId = playlist.playlistId, trackId = track.trackId)
+        appDatabase.withTransaction {
+            val playlistTrackCrossRef =
+                PlaylistTrackCrossRef(playlistId = playlist.playlistId, trackId = track.trackId)
 
-        appDatabase.playlistTrackCrossRefDao().deleteCrossRef(playlistTrackCrossRef)
+            appDatabase.playlistTrackCrossRefDao().deleteCrossRef(playlistTrackCrossRef)
+            appDatabase.playlistTrackDao().deleteUnusedTracks()
+        }
     }
 
     override suspend fun deletePlaylist(playlist: Playlist): Boolean {
@@ -98,6 +102,7 @@ class PlaylistRepositoryImpl(
                 appDatabase.playlistTrackCrossRefDao().deletePlaylist(playlist.playlistId)
                 val deletedRows =
                     appDatabase.playlistDao().deletePlaylist(playlist.playlistId)
+                appDatabase.playlistTrackDao().deleteUnusedTracks()
                 check(deletedRows == 1)
             }
             true
@@ -108,6 +113,30 @@ class PlaylistRepositoryImpl(
             false
         }
     }
+
+    override suspend fun editPlaylist(playlist: Playlist): Boolean {
+        val currentPlaylist = appDatabase.playlistDao()
+            .getPlaylistById(playlist.playlistId)
+            .first()?.playlistEntity ?: return false
+
+        val savedImageUri =
+            if (playlist.imageUri?.toString() == currentPlaylist.imageUri) {
+                playlist.imageUri
+            } else {
+                playlist.imageUri?.let { saveImage(it) }
+            }
+
+        val savedPlaylist = playlist.copy(imageUri = savedImageUri)
+
+        val playlistEntity = playlistDbConvertor.map(savedPlaylist)
+        return appDatabase.playlistDao().updatePlaylist(playlistEntity) == 1
+    }
+
+    override fun getPlaylistById(playlistId: Long): Flow<Playlist?> =
+        appDatabase.playlistDao().getPlaylistById(playlistId).map { playlist ->
+            playlist?.let { playlistDbConvertor.map(it) }
+        }
+
 
     private fun convertFromPlaylistTrackEntity(tracks: List<PlaylistTrackEntity>) =
         tracks.map { track -> playlistTrackDbConvertor.map(track) }
