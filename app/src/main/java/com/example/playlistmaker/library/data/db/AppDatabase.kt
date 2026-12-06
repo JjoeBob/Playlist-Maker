@@ -12,7 +12,7 @@ import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackCrossRef
 import com.example.playlistmaker.playlist.data.db.entity.PlaylistTrackEntity
 
 @Database(
-    version = 8,
+    version = 10,
     entities = [TrackEntity::class, PlaylistEntity::class, PlaylistTrackCrossRef::class, PlaylistTrackEntity::class]
 )
 abstract class AppDatabase : RoomDatabase() {

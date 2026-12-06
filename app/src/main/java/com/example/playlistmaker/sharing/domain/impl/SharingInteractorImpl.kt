@@ -13,7 +13,7 @@ class SharingInteractorImpl(
         navigator.openLink(link)
     }
 
-    override fun share() {
+    override fun shareApp() {
         val text = resourceProvider.getShareText()
         navigator.shareText(text)
     }
@@ -23,5 +23,9 @@ class SharingInteractorImpl(
         val subject = resourceProvider.getSupportSubject()
         val message = resourceProvider.getSupportMessage()
         navigator.openEmail(email, subject, message)
+    }
+
+    override fun sharePlaylist(text: String) {
+        navigator.shareText(text)
     }
 }

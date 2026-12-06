@@ -17,17 +17,17 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.playlistmaker.R
-import com.example.playlistmaker.databinding.FragmentPlaylistBinding
+import com.example.playlistmaker.databinding.FragmentPlaylistFormBinding
 import com.example.playlistmaker.utils.dpToPx
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class PlaylistFragment : Fragment() {
-    private var _binding: FragmentPlaylistBinding? = null
+class CreatePlaylistFragment : Fragment() {
+    private var _binding: FragmentPlaylistFormBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: PlaylistViewModel by viewModel()
+    private val viewModel: CreatePlaylistViewModel by viewModel()
 
     private val pickMedia =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -44,7 +44,7 @@ class PlaylistFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentPlaylistBinding.inflate(inflater, container, false)
+        _binding = FragmentPlaylistFormBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -145,9 +145,11 @@ class PlaylistFragment : Fragment() {
     }
 
     private fun setupAddPhoto() {
-        binding.addPhotoFrame.setOnClickListener {
+        val listener = View.OnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        binding.addPhotoFrame.setOnClickListener(listener)
+        binding.playlistImage.setOnClickListener(listener)
     }
 
     private fun showPlaylistImage(uri: Uri) {

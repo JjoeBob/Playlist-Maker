@@ -2,8 +2,7 @@ package com.example.playlistmaker.sharing.domain.api
 
 interface SharingInteractor {
     fun openAgreement()
-
-    fun share()
-
+    fun shareApp()
     fun openSupport()
+    fun sharePlaylist(text: String)
 }

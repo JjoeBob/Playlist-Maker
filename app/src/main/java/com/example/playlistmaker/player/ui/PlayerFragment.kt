@@ -150,7 +150,7 @@ class PlayerFragment : Fragment() {
     }
 
     private fun setupBottomSheet(bottomSheetBehavior: BottomSheetBehavior<LinearLayout>) {
-        binding.overlay.setOnClickListener {
+        binding.scrim.setOnClickListener {
             bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
         }
         binding.root.doOnLayout {
@@ -160,7 +160,7 @@ class PlayerFragment : Fragment() {
         bottomSheetBehavior.addBottomSheetCallback(object :
             BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
-                binding.overlay.isVisible = newState != BottomSheetBehavior.STATE_HIDDEN
+                binding.scrim.isVisible = newState != BottomSheetBehavior.STATE_HIDDEN
             }
 
             override fun onSlide(p0: View, p1: Float) {}
